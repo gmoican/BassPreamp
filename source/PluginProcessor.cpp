@@ -224,7 +224,7 @@ void BassPreampProcessor::updateParameters()
     outGain = juce::Decibels::decibelsToGain( apvts.getRawParameterValue(Parameters::outId)->load() );
     
     // --- 2. Pream
-    // Character - Needs an eq-curve
+    // Character
     const auto characterValue = apvts.getRawParameterValue(Parameters::characterId)->load();
     const auto charLowGain = juce::jmap(characterValue, 1.f, 2.f);
     const auto charMidGain = juce::jmap(characterValue, 1.f, 0.1f);
@@ -238,7 +238,7 @@ void BassPreampProcessor::updateParameters()
     *characterEq.get<2>().state = *juce::dsp::IIR::Coefficients<float>::makeHighShelf(sampleRate, 680.f, 1.f, charMidHiGain);
     *characterEq.get<3>().state = *juce::dsp::IIR::Coefficients<float>::makeHighShelf(sampleRate, 3100.f, 1.f, charHiGain);
     
-    // Saturator - TODO: Fine tuning
+    // Saturator
     juce::NormalisableRange<float> lowDriveRange(0.5f, 4.0f);
     lowDriveRange.setSkewForCentre(1.2f);
     juce::NormalisableRange<float> highDriveRange(0.5f, 20.0f);
@@ -252,13 +252,13 @@ void BassPreampProcessor::updateParameters()
     const auto lowCompValue = apvts.getRawParameterValue(Parameters::lowCompId)->load();
     lowBandGain = juce::jmap(lowCompValue, 1.0f, 5.f);
     lowCompressor.updateRatio( juce::jmap(lowCompValue, 8.f, 20.f) );
-    lowCompressor.updateMakeUp( juce::jmap(lowCompValue, 1.f, -10.f) );
+    lowCompressor.updateMakeUp( juce::jmap(lowCompValue, 1.f, -6.f) );
     
     // Hi Comp
     const auto hiCompValue = apvts.getRawParameterValue(Parameters::hiCompId)->load();
     highBandGain = juce::jmap(hiCompValue, 1.0f, 5.0f);
     highCompressor.updateRatio( juce::jmap(hiCompValue, 8.f, 20.f) );
-    highCompressor.updateMakeUp( juce::jmap(hiCompValue, 1.0f, -10.f) );
+    highCompressor.updateMakeUp( juce::jmap(hiCompValue, 1.0f, -6.f) );
     
     // Bass - Treble - LoCut
     const auto bassValue = apvts.getRawParameterValue(Parameters::bassId)->load();
@@ -314,15 +314,15 @@ void BassPreampProcessor::prepareToPlay (double sampleRate, int samplesPerBlock)
     lowCompressor.prepare(spec);
     lowCompressor.updateThres(-38.0f);
     lowCompressor.updateKnee(1.0f);
-    lowCompressor.updateAttack(10.0f);
-    lowCompressor.updateRelease(80.0f);
+    lowCompressor.updateAttack(0.8f);
+    lowCompressor.updateRelease(50.0f);
     lowCompressor.updateFeedForward(false);
     
     highCompressor.prepare(spec);
     highCompressor.updateThres(-38.f);
     highCompressor.updateKnee(1.f);
-    highCompressor.updateAttack(10.f);
-    highCompressor.updateRelease(80.f);
+    highCompressor.updateAttack(0.8f);
+    highCompressor.updateRelease(50.f);
     highCompressor.updateFeedForward(false);
     
     // Prepare LR filters
