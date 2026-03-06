@@ -329,14 +329,12 @@ void BassPreampProcessor::prepareToPlay (double sampleRate, int samplesPerBlock)
     lowPassFilter.prepare(spec);
     lowPassFilter.setType(juce::dsp::LinkwitzRileyFilterType::lowpass);
     lowPassFilter.setCutoffFrequency(500.f);
+    lowPassFilter.reset();
     
     highPassFilter.prepare(spec);
     highPassFilter.setType(juce::dsp::LinkwitzRileyFilterType::highpass);
     highPassFilter.setCutoffFrequency(500.f);
-    
-    // Allocate band buffers
-    lowCompBuffer.setSize(spec.numChannels, samplesPerBlock);
-    highCompBuffer.setSize(spec.numChannels, samplesPerBlock);
+    highPassFilter.reset();
     
     // this prepares the meterSource to measure all output blocks and average over 100ms to allow smooth movements
     inputMeter.resize (getTotalNumOutputChannels(), (int) (sampleRate * 0.1 / samplesPerBlock));
@@ -349,6 +347,8 @@ void BassPreampProcessor::releaseResources()
 {
     // When playback stops, you can use this as an opportunity to free up any
     // spare memory, etc.
+    lowCompBuffer.clear();
+    highCompBuffer.clear();
 }
 
 bool BassPreampProcessor::isBusesLayoutSupported (const BusesLayout& layouts) const
@@ -387,6 +387,9 @@ void BassPreampProcessor::processBlock (juce::AudioBuffer<float>& buffer,
     // Clear any unused output channel
     for (auto i = totalNumInputChannels; i < totalNumOutputChannels; ++i)
         buffer.clear (i, 0, buffer.getNumSamples());
+    
+    lowCompBuffer.setSize(numChannels, numSamples);
+    highCompBuffer.setSize(numChannels, numSamples);
     
     // Update params
     updateParameters();
